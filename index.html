@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Darling Downloads</title>
+<meta name="description" content="Downloads for the Darling project">
+<style>
+  :root {
+    --bg: #f7f7f5;
+    --panel: #ffffff;
+    --text: #1c1d1f;
+    --muted: #6b6e75;
+    --border: #e3e3df;
+    --hover: #f1f1ee;
+    --accent: #2f6fdb;
+    --folder: #c48a1a;
+    --error: #b3261e;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141518;
+      --panel: #1b1d21;
+      --text: #e6e6e3;
+      --muted: #9a9ca3;
+      --border: #2c2f35;
+      --hover: #23262b;
+      --accent: #79a6ff;
+      --folder: #e0b04a;
+      --error: #ff8a80;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.45 var(--sans);
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 32px 16px 64px; }
+  header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+  header h1 { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -0.01em; }
+  header h1 a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 10px; }
+  header h1 .logo { width: 30px; height: 32px; flex: none; }
+  header .sub { color: var(--muted); font-size: 14px; }
+  header .sub a { color: var(--muted); }
+
+  .bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; margin-bottom: 12px;
+  }
+  nav.crumbs { font-family: var(--mono); font-size: 14px; overflow-wrap: anywhere; }
+  nav.crumbs a { color: var(--accent); text-decoration: none; }
+  nav.crumbs a:hover { text-decoration: underline; }
+  nav.crumbs .sep { color: var(--muted); margin: 0 4px; }
+  nav.crumbs .here { font-weight: 600; }
+  input[type=search] {
+    font: inherit; font-size: 14px; color: var(--text);
+    background: var(--panel); border: 1px solid var(--border); border-radius: 6px;
+    padding: 6px 10px; width: 220px; max-width: 100%;
+  }
+  input[type=search]:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th, td { padding: 9px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+  tr:last-child td { border-bottom: 0; }
+  th {
+    font-size: 12px; font-weight: 600; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.04em;
+    user-select: none; cursor: pointer; white-space: nowrap;
+  }
+  th:hover { color: var(--text); }
+  th .arrow { display: inline-block; width: 0; height: 0; margin-left: 4px; vertical-align: 2px;
+    border-left: 4px solid transparent; border-right: 4px solid transparent; }
+  th .arrow.up { border-bottom: 5px solid currentColor; }
+  th .arrow.down { border-top: 5px solid currentColor; }
+  th.size, td.size { width: 110px; text-align: right; }
+  th.date, td.date { width: 190px; }
+  td.size, td.date { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 14px; }
+  tbody tr:hover { background: var(--hover); }
+  td.name { font-family: var(--mono); font-size: 14px; overflow-wrap: anywhere; }
+  td.name a { color: var(--text); text-decoration: none; display: inline-flex; align-items: flex-start; gap: 8px; }
+  td.name a:hover .label { color: var(--accent); text-decoration: underline; }
+  td.name svg { flex: none; width: 16px; height: 16px; margin-top: 2px; }
+  .ico-folder { color: var(--folder); }
+  .ico-file { color: var(--muted); }
+  button.copy {
+    margin-left: 8px; font: inherit; font-size: 12px; color: var(--muted);
+    background: none; border: 1px solid transparent; border-radius: 4px;
+    padding: 0 6px; cursor: pointer; opacity: 0; vertical-align: 1px;
+  }
+  tr:hover button.copy, button.copy:focus { opacity: 1; border-color: var(--border); }
+  button.copy:hover { color: var(--text); }
+
+  .msg { padding: 28px 16px; text-align: center; color: var(--muted); }
+  .msg.error { color: var(--error); }
+  footer { margin-top: 14px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+  @media (max-width: 640px) {
+    .wrap { padding-top: 20px; }
+    th.date, td.date { display: none; }
+    th.size, td.size { width: 86px; }
+    th, td { padding: 9px 10px; }
+    input[type=search] { width: 100%; }
+    .bar { flex-direction: column; align-items: stretch; }
+    button.copy { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><a href="#/"><img class="logo" src="data:image/png;base64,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" alt="" width="30" height="32">Darling Downloads</a></h1>
+    <span class="sub"><a href="https://www.darlinghq.org/">darlinghq.org</a></span>
+  </header>
+
+  <div class="bar">
+    <nav class="crumbs" id="crumbs" aria-label="Path"></nav>
+    <input type="search" id="filter" placeholder="Filter this folder" aria-label="Filter this folder">
+  </div>
+
+  <div class="panel">
+    <table>
+      <thead>
+        <tr>
+          <th class="name" data-key="name">Name <span class="arrow"></span></th>
+          <th class="size" data-key="size">Size <span class="arrow"></span></th>
+          <th class="date" data-key="date">Modified <span class="arrow"></span></th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="msg" id="msg">Loading…</div>
+  </div>
+
+  <footer>
+    <span id="count"></span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var BUCKET_URL = 'https://objectstorage.eu-frankfurt-1.oraclecloud.com/n/frkl6trjljgg/b/darlinghq/o';
+
+  var ICON_FOLDER = '<svg class="ico-folder" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1.5 3A1.5 1.5 0 0 1 3 1.5h3.1c.4 0 .78.16 1.06.44L8.3 3.1H13A1.5 1.5 0 0 1 14.5 4.6V12A1.5 1.5 0 0 1 13 13.5H3A1.5 1.5 0 0 1 1.5 12z"/></svg>';
+  var ICON_FILE = '<svg class="ico-file" viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.2" d="M4 1.6h5.2L12.4 4.8V14a.4.4 0 0 1-.4.4H4a.4.4 0 0 1-.4-.4V2a.4.4 0 0 1 .4-.4zM9 1.8V5h3.2"/></svg>';
+
+  var els = {
+    crumbs: document.getElementById('crumbs'),
+    rows: document.getElementById('rows'),
+    msg: document.getElementById('msg'),
+    filter: document.getElementById('filter'),
+    count: document.getElementById('count'),
+    heads: document.querySelectorAll('th[data-key]')
+  };
+
+  var state = { prefix: '', entries: [], sortKey: 'name', sortDir: 1, loadId: 0 };
+  var cache = Object.create(null);
+
+  // "#/a/b/" -> "a/b/"; the root is "".
+  function prefixFromHash() {
+    var h = location.hash.replace(/^#\/?/, '');
+    try { h = decodeURIComponent(h); } catch (e) { /* keep raw */ }
+    if (h && h.charAt(h.length - 1) !== '/') h += '/';
+    return h;
+  }
+
+  function hashFor(prefix) {
+    return '#/' + prefix.split('/').map(encodeURIComponent).join('/');
+  }
+
+  function objectUrl(name) {
+    return BUCKET_URL + '/' + name.split('/').map(encodeURIComponent).join('/');
+  }
+
+  // Lists one "folder": objects directly under prefix plus sub-prefixes,
+  // following nextStartWith until the listing is complete.
+  function listFolder(prefix) {
+    if (cache[prefix]) return Promise.resolve(cache[prefix]);
+    var objects = [];
+    var prefixes = Object.create(null);
+
+    function page(start) {
+      var q = 'fields=name,size,timeModified&delimiter=/&limit=1000';
+      if (prefix) q += '&prefix=' + encodeURIComponent(prefix);
+      if (start) q += '&start=' + encodeURIComponent(start);
+      return fetch(BUCKET_URL + '?' + q, { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error('Listing failed: HTTP ' + r.status);
+        return r.json();
+      }).then(function (data) {
+        (data.objects || []).forEach(function (o) {
+          if (o.name !== prefix) objects.push(o); // skip "folder marker" objects
+        });
+        (data.prefixes || []).forEach(function (p) { prefixes[p] = true; });
+        return data.nextStartWith ? page(data.nextStartWith) : null;
+      });
+    }
+
+    return page(null).then(function () {
+      var entries = Object.keys(prefixes).map(function (p) {
+        return { dir: true, path: p, name: p.slice(prefix.length, -1), size: null, date: null };
+      }).concat(objects.map(function (o) {
+        return {
+          dir: false, path: o.name, name: o.name.slice(prefix.length),
+          size: typeof o.size === 'number' ? o.size : null,
+          date: o.timeModified ? new Date(o.timeModified) : null
+        };
+      }));
+      cache[prefix] = entries;
+      return entries;
+    });
+  }
+
+  function fmtSize(n) {
+    if (n == null) return '';
+    if (n < 1024) return n + ' B';
+    var units = ['KiB', 'MiB', 'GiB', 'TiB'];
+    var i = -1;
+    do { n /= 1024; i++; } while (n >= 1024 && i < units.length - 1);
+    return (n >= 100 ? n.toFixed(0) : n.toFixed(1)) + ' ' + units[i];
+  }
+
+  function fmtDate(d) {
+    if (!d || isNaN(d)) return '';
+    function p(x) { return (x < 10 ? '0' : '') + x; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) +
+      ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  var collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+
+  function compare(a, b) {
+    if (a.dir !== b.dir) return a.dir ? -1 : 1; // folders first, regardless of direction
+    var k = state.sortKey, r;
+    if (k === 'size') r = (a.size || 0) - (b.size || 0);
+    else if (k === 'date') r = (a.date ? +a.date : 0) - (b.date ? +b.date : 0);
+    else r = 0;
+    if (r === 0) r = collator.compare(a.name, b.name);
+    return r * state.sortDir;
+  }
+
+  function renderCrumbs() {
+    var c = els.crumbs;
+    c.textContent = '';
+    var parts = state.prefix ? state.prefix.slice(0, -1).split('/') : [];
+    var root = document.createElement(parts.length ? 'a' : 'span');
+    root.textContent = 'darlinghq';
+    if (parts.length) root.href = '#/'; else root.className = 'here';
+    c.appendChild(root);
+    var acc = '';
+    parts.forEach(function (part, i) {
+      acc += part + '/';
+      var sep = document.createElement('span');
+      sep.className = 'sep';
+      sep.textContent = '/';
+      c.appendChild(sep);
+      var last = i === parts.length - 1;
+      var el = document.createElement(last ? 'span' : 'a');
+      el.textContent = part;
+      if (last) el.className = 'here'; else el.href = hashFor(acc);
+      c.appendChild(el);
+    });
+  }
+
+  function renderHeads() {
+    Array.prototype.forEach.call(els.heads, function (th) {
+      var on = th.getAttribute('data-key') === state.sortKey;
+      th.querySelector('.arrow').className = 'arrow' + (on ? (state.sortDir > 0 ? ' up' : ' down') : '');
+      th.setAttribute('aria-sort', on ? (state.sortDir > 0 ? 'ascending' : 'descending') : 'none');
+    });
+  }
+
+  function row(e) {
+    var tr = document.createElement('tr');
+    var name = document.createElement('td');
+    name.className = 'name';
+    var a = document.createElement('a');
+    a.href = e.dir ? hashFor(e.path) : objectUrl(e.path);
+    a.innerHTML = e.dir ? ICON_FOLDER : ICON_FILE;
+    var label = document.createElement('span');
+    label.className = 'label';
+    label.textContent = e.dir ? e.name + '/' : e.name;
+    a.appendChild(label);
+    name.appendChild(a);
+    if (!e.dir) {
+      var btn = document.createElement('button');
+      btn.className = 'copy';
+      btn.type = 'button';
+      btn.textContent = 'copy link';
+      btn.title = 'Copy the direct download URL';
+      btn.addEventListener('click', function () {
+        var url = objectUrl(e.path);
+        var done = function () { btn.textContent = 'copied'; setTimeout(function () { btn.textContent = 'copy link'; }, 1200); };
+        if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function () { prompt('URL', url); });
+        else prompt('URL', url);
+      });
+      name.appendChild(btn);
+    }
+    var size = document.createElement('td');
+    size.className = 'size';
+    size.textContent = e.dir ? '—' : fmtSize(e.size);
+    if (!e.dir && e.size != null) size.title = e.size.toLocaleString() + ' bytes';
+    var date = document.createElement('td');
+    date.className = 'date';
+    date.textContent = fmtDate(e.date);
+    if (e.date) date.title = e.date.toISOString();
+    tr.appendChild(name); tr.appendChild(size); tr.appendChild(date);
+    return tr;
+  }
+
+  function renderRows() {
+    var f = els.filter.value.trim().toLowerCase();
+    var list = state.entries.filter(function (e) { return !f || e.name.toLowerCase().indexOf(f) !== -1; });
+    list.sort(compare);
+
+    var frag = document.createDocumentFragment();
+    if (state.prefix) {
+      var up = state.prefix.slice(0, -1);
+      up = up.lastIndexOf('/') >= 0 ? up.slice(0, up.lastIndexOf('/') + 1) : '';
+      var tr = row({ dir: true, path: up, name: '..' });
+      tr.querySelector('.label').textContent = '../';
+      tr.querySelector('.size').textContent = '';
+      frag.appendChild(tr);
+    }
+    list.forEach(function (e) { frag.appendChild(row(e)); });
+    els.rows.textContent = '';
+    els.rows.appendChild(frag);
+
+    var dirs = 0, files = 0, bytes = 0;
+    state.entries.forEach(function (e) { if (e.dir) dirs++; else { files++; bytes += e.size || 0; } });
+    els.count.textContent =
+      dirs + (dirs === 1 ? ' folder, ' : ' folders, ') +
+      files + (files === 1 ? ' file' : ' files') +
+      (files ? ' (' + fmtSize(bytes) + ')' : '');
+
+    if (!state.entries.length) showMsg(state.prefix ? 'This folder is empty or does not exist.' : 'Nothing here yet.');
+    else if (!list.length) showMsg('No matches for “' + els.filter.value.trim() + '”.');
+    else showMsg(null);
+  }
+
+  function showMsg(text, isError) {
+    els.msg.hidden = !text;
+    els.msg.textContent = text || '';
+    els.msg.className = 'msg' + (isError ? ' error' : '');
+  }
+
+  function load() {
+    var prefix = prefixFromHash();
+    var id = ++state.loadId;
+    state.prefix = prefix;
+    document.title = prefix ? prefix.slice(0, -1).split('/').pop() + ' · Darling Downloads' : 'Darling Downloads';
+    renderCrumbs();
+    if (!cache[prefix]) { els.rows.textContent = ''; els.count.textContent = ''; showMsg('Loading…'); }
+    listFolder(prefix).then(function (entries) {
+      if (id !== state.loadId) return; // user navigated away meanwhile
+      state.entries = entries;
+      renderRows();
+    }, function (err) {
+      if (id !== state.loadId) return;
+      showMsg('Could not load the file list. ' + err.message, true);
+    });
+  }
+
+  Array.prototype.forEach.call(els.heads, function (th) {
+    th.addEventListener('click', function () {
+      var k = th.getAttribute('data-key');
+      if (state.sortKey === k) state.sortDir = -state.sortDir;
+      else { state.sortKey = k; state.sortDir = k === 'name' ? 1 : -1; }
+      renderHeads();
+      renderRows();
+    });
+  });
+  els.filter.addEventListener('input', renderRows);
+  window.addEventListener('hashchange', function () { els.filter.value = ''; load(); });
+
+  renderHeads();
+  load();
+})();
+</script>
+</body>
+</html>
